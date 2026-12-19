@@ -1,0 +1,32 @@
+{% extends "reports/pdf_base.html" %}
+
+{% block report_body %}
+  <p style="text-align:left; margin: 0;">
+    <strong>Order:</strong> #{{ order.id }}<br/>
+    <strong>Customer:</strong> {{ order.user.username }}<br/>
+    <strong>Ordered date:</strong> {{ order.ordered_date }}<br/>
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Line Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for li in line_items %}
+        <tr>
+          <td>{{ li.product }}</td>
+          <td>{{ li.quantity }}</td>
+          <td>{{ li.unit_price }}</td>
+          <td>{{ li.line_total }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="text-align:left; margin-top:10px;"><strong>Order Total:</strong> {{ order.total_amount }}</p>
+{% endblock %}
+

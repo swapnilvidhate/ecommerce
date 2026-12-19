@@ -1,0 +1,21 @@
+{% extends "reports/pdf_base.html" %}
+
+{% block report_body %}
+  <table>
+    <thead>
+      <tr>
+        <th>Status</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.status }}</td>
+          <td>{{ r.count }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+

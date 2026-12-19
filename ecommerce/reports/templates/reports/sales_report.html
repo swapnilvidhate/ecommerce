@@ -1,0 +1,71 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_filters %}
+  <div class="rpt-filters">
+    <form method="get">
+      <div>
+        <label>Start date</label>
+        <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <label>End date</label>
+        <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <label>Group by</label>
+        <select name="group_by">
+          <option value="day" {% if group_by == 'day' %}selected{% endif %}>Day</option>
+          <option value="month" {% if group_by == 'month' %}selected{% endif %}>Month</option>
+        </select>
+      </div>
+      <div>
+        <button class="rpt-btn" type="submit">Apply</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-kpi-grid">
+    <div class="rpt-kpi">
+      <div class="lbl">Total Orders</div>
+      <div class="val">{{ total_orders }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Total Revenue</div>
+      <div class="val">&#8377;{{ total_revenue|floatformat:2 }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Grouping</div>
+      <div class="val" style="font-size: 16px;">{{ group_by|title }}</div>
+    </div>
+  </div>
+
+  <div class="rpt-section-title">Breakdown</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Period</th>
+        <th class="right">Orders</th>
+        <th class="right">Revenue</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>
+            {% if group_by == 'day' %}{{ r.period|date:"d M Y" }}{% else %}{{ r.period|date:"M Y" }}{% endif %}
+          </td>
+          <td class="right">{{ r.total_orders }}</td>
+          <td class="right">&#8377;{{ r.total_revenue|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">No data for this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

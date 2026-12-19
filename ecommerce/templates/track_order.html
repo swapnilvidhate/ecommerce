@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load currency_template_tags %}
+
+{% block content %}
+<style>
+  .tr-wrap {
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 16px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  .tr-card {
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .tr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .tr-title { font-size: 22px; font-weight: 600; color: #111; margin: 0; }
+  .tr-sub { color: #777; font-size: 13px; margin: 4px 0 0; }
+  .tr-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .tr-badge.paid    { background: #e6f5ed; color: #1d7a45; }
+  .tr-badge.pending { background: #fff5d6; color: #946200; }
+  .tr-badge.failed  { background: #fde2e2; color: #a31515; }
+
+  .tr-stepper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin: 28px 0 8px;
+    position: relative;
+  }
+  .tr-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .tr-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    right: -50%;
+    height: 2px;
+    background: #e6e6e6;
+    z-index: 0;
+  }
+  .tr-step.done:not(:last-child)::after,
+  .tr-step.current:not(:last-child)::after { background: #111; }
+  .tr-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #e6e6e6;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    color: #aaa;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .tr-step.done    .tr-dot { background: #111; border-color: #111; color: #fff; }
+  .tr-step.current .tr-dot { background: #fff; border-color: #111; color: #111; box-shadow: 0 0 0 4px rgba(0,0,0,0.08); }
+  .tr-step.cancelled .tr-dot { background: #d33; border-color: #d33; color: #fff; }
+  .tr-step.rejected  .tr-dot { background: #d33; border-color: #d33; color: #fff; }
+  .tr-step-label {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #777;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .tr-step.done .tr-step-label,
+  .tr-step.current .tr-step-label { color: #111; }
+  .tr-step.cancelled .tr-step-label,
+  .tr-step.rejected  .tr-step-label { color: #a31515; }
+
+  .tr-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .tr-meta .lbl { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.6px; }
+  .tr-meta .val { font-size: 14px; color: #222; margin-top: 2px; }
+
+  .tr-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .tr-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none !important;
+    border: 1px solid #111;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .tr-btn.primary { background: #111; color: #fff !important; }
+  .tr-btn.primary:hover { background: #333; }
+  .tr-btn.ghost { background: #fff; color: #111 !important; }
+  .tr-btn.ghost:hover { background: #f3f3f3; }
+  .tr-btn.danger { background: #fff; color: #a31515 !important; border-color: #a31515; }
+  .tr-btn.danger:hover { background: #fde2e2; }
+
+  @media (max-width: 640px) {
+    .tr-meta { grid-template-columns: 1fr; }
+    .tr-step-label { font-size: 10px; }
+  }
+</style>
+
+<div class="tr-wrap">
+
+  <div class="tr-card">
+    <div class="tr-head">
+      <div>
+        <h2 class="tr-title">Track Order #{{ order.id }}</h2>
+        <p class="tr-sub">
+          Placed on {{ order.ordered_date|date:"d M Y, H:i" }}
+          {% if order.ref_code %} &middot; Ref: {{ order.ref_code }}{% endif %}
+        </p>
+      </div>
+      <div>
+        {% if order.payment_status == "PAID" %}
+          <span class="tr-badge paid">Payment: Paid</span>
+        {% elif order.payment_status == "PENDING" %}
+          <span class="tr-badge pending">Payment: Pending</span>
+        {% elif order.payment_status == "FAILED" %}
+          <span class="tr-badge failed">Payment: Failed</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tr-stepper">
+      {% for stage in stages %}
+        <div class="tr-step {{ stage.state }}">
+          <div class="tr-dot">
+            {% if stage.state == 'done' %}&#10003;{% elif stage.state == 'cancelled' %}&times;{% else %}{{ forloop.counter }}{% endif %}
+          </div>
+          <div class="tr-step-label">{{ stage.label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="tr-meta">
+      <div>
+        <div class="lbl">Current Status</div>
+        <div class="val">{{ order.get_status_display }}</div>
+      </div>
+      <div>
+        <div class="lbl">Delivered On</div>
+        <div class="val">{% if order.delivered_date %}{{ order.delivered_date|date:"d M Y, H:i" }}{% else %}—{% endif %}</div>
+      </div>
+      <div>
+        <div class="lbl">Order Total</div>
+        <div class="val">{% format_currency order.total_amount %}</div>
+      </div>
+      <div>
+        <div class="lbl">Items</div>
+        <div class="val">{{ order.items.count }}</div>
+      </div>
+    </div>
+
+    <div class="tr-actions">
+      <a href="{% url 'core:order-invoice' order.id %}" class="tr-btn ghost" target="_blank">Print Invoice</a>
+      <a href="{% url 'core:payment-success' %}?order_id={{ order.id }}" class="tr-btn ghost">View Order Details</a>
+      {% if order.status == 'DELIVERED' and order.payment_status == 'PAID' and order.refund_status == 'NONE' %}
+        <a href="{% url 'core:order-refund' order.id %}" class="tr-btn danger">Request Refund</a>
+      {% endif %}
+      <a href="{% url 'core:my-orders' %}" class="tr-btn ghost">Back to My Orders</a>
+    </div>
+  </div>
+
+  {% if refund_stages %}
+    <div class="tr-card">
+      <div class="tr-head">
+        <div>
+          <h2 class="tr-title" style="font-size: 18px;">Refund Status</h2>
+          <p class="tr-sub">Track your refund progress below.</p>
+        </div>
+      </div>
+
+      <div class="tr-stepper">
+        {% for stage in refund_stages %}
+          <div class="tr-step {{ stage.state }}">
+            <div class="tr-dot">
+              {% if stage.state == 'done' %}&#10003;{% elif stage.state == 'rejected' or stage.state == 'cancelled' %}&times;{% else %}{{ forloop.counter }}{% endif %}
+            </div>
+            <div class="tr-step-label">{{ stage.label }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if order.refund_reason %}
+        <div class="tr-meta" style="grid-template-columns: 1fr;">
+          <div>
+            <div class="lbl">Refund Reason</div>
+            <div class="val">{{ order.refund_reason }}</div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock content %}

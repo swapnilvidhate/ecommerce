@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_template_tags %}
+
+{% block content %}
+<style>
+  .os-wrap {
+    max-width: 1080px;
+    margin: 40px auto;
+    padding: 0 16px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  .os-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+  .os-title { font-size: 24px; font-weight: 600; color: #0f172a; margin: 0; }
+  .os-sub { color: #6b7280; font-size: 13px; margin-top: 2px; }
+
+  .os-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .os-grid { grid-template-columns: 1fr; } }
+
+  .os-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .os-section-title {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 12px 18px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .os-item { display: flex; align-items: center; padding: 16px 18px; border-bottom: 1px solid #f1f5f9; gap: 14px; }
+  .os-item:last-child { border-bottom: none; }
+  .os-item img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; background: #f1f5f9; }
+  .os-item-info { flex: 1; min-width: 0; }
+  .os-item-name { font-size: 14px; font-weight: 600; color: #0f172a; margin-bottom: 2px; }
+  .os-item-price { font-size: 12px; color: #6b7280; }
+  .os-item-qty { display: flex; align-items: center; gap: 10px; }
+  .os-qty-btn {
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 1px solid #e5e7eb; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #475569; text-decoration: none !important; font-size: 12px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .os-qty-btn:hover { border-color: #10b981; color: #047857; }
+  .os-qty-val { font-size: 14px; font-weight: 600; color: #0f172a; min-width: 18px; text-align: center; }
+  .os-item-total { font-size: 14px; font-weight: 600; color: #0f172a; min-width: 110px; text-align: right; }
+  .os-item-remove { color: #b91c1c; text-decoration: none !important; font-size: 14px; margin-left: 8px; }
+  .os-saving { display: inline-block; font-size: 10px; background: #ecfdf5; color: #047857; padding: 2px 8px; border-radius: 999px; margin-left: 6px; font-weight: 600; letter-spacing: 0.4px; }
+
+  .os-empty { padding: 36px 18px; text-align: center; color: #6b7280; }
+
+  /* Coupon */
+  .os-coupon { padding: 18px; }
+  .os-coupon-form { display: flex; gap: 8px; }
+  .os-coupon-form input[type="text"] {
+    flex: 1;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .os-coupon-form input[type="text"]:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+  }
+  .os-coupon-form button {
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .os-coupon-form button:hover { background: #1e293b; }
+  .os-applied {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .os-applied-info { font-size: 13px; font-weight: 600; }
+  .os-applied-remove {
+    background: transparent;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .os-applied-remove:hover { background: #047857; color: #fff; border-color: #047857; }
+
+  /* Summary */
+  .os-summary-rows { padding: 18px; }
+  .os-summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: #475569; }
+  .os-summary-row.discount { color: #047857; font-weight: 500; }
+  .os-summary-row.total {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+    padding-top: 14px;
+    margin-top: 8px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .os-actions { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .os-btn {
+    display: block;
+    text-align: center;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-decoration: none !important;
+    transition: background 0.15s, color 0.15s;
+  }
+  .os-btn.primary { background: #10b981; color: #fff !important; box-shadow: 0 6px 16px rgba(16,185,129,0.22); }
+  .os-btn.primary:hover { background: #059669; }
+  .os-btn.ghost { background: #fff; color: #0f172a !important; border: 1px solid #0f172a; }
+  .os-btn.ghost:hover { background: #f1f5f9; }
+</style>
+
+<div class="os-wrap">
+
+  <div class="os-head">
+    <div>
+      <h2 class="os-title">Your Cart</h2>
+      <div class="os-sub">Review items, apply a coupon and proceed to checkout.</div>
+    </div>
+  </div>
+
+  <div class="os-grid">
+
+    <!-- LEFT: items -->
+    <div class="os-card">
+      <div class="os-section-title">Items ({{ object.items.count }})</div>
+      {% for order_item in object.items.all %}
+        <div class="os-item">
+          <img src="{{ order_item.item.image.url }}" alt="{{ order_item.item.title }}">
+          <div class="os-item-info">
+            <div class="os-item-name">{{ order_item.item.title }}</div>
+            <div class="os-item-price">
+              {% if order_item.item.price_inr %}
+                {% format_currency order_item.item.price_inr %}
+              {% elif order_item.item.discount_price %}
+                {% format_currency order_item.item.discount_price %}
+              {% else %}
+                {% format_currency order_item.item.price %}
+              {% endif %}
+              each
+            </div>
+          </div>
+          <div class="os-item-qty">
+            <a href="{% url 'core:remove-single-item-from-cart' order_item.item.slug %}" class="os-qty-btn" title="Decrease">−</a>
+            <span class="os-qty-val">{{ order_item.quantity }}</span>
+            <a href="{% url 'core:add-to-cart' order_item.item.slug %}" class="os-qty-btn" title="Increase">+</a>
+          </div>
+          <div class="os-item-total">
+            {% if order_item.item.discount_price %}
+              {% format_currency order_item.get_total_discount_item_price %}
+              <div><span class="os-saving">Saved {% format_currency order_item.get_amount_saved %}</span></div>
+            {% else %}
+              {% format_currency order_item.get_final_price %}
+            {% endif %}
+          </div>
+          <a href="{% url 'core:remove-from-cart' order_item.item.slug %}" class="os-item-remove" title="Remove">
+            <i class="fas fa-trash"></i>
+          </a>
+        </div>
+      {% empty %}
+        <div class="os-empty">Your cart is empty. <a href="{% url 'core:shop' %}" style="color:#047857;">Browse products →</a></div>
+      {% endfor %}
+    </div>
+
+    <!-- RIGHT: coupon + summary -->
+    <div>
+
+      <div class="os-card mb-3" style="margin-bottom: 16px;">
+        <div class="os-section-title">Promo / Coupon</div>
+        <div class="os-coupon">
+          {% if object.coupon %}
+            <div class="os-applied">
+              <div class="os-applied-info">
+                ✓ <strong>{{ object.coupon.code }}</strong> applied · saved {% format_currency object.coupon.amount %}
+              </div>
+              <form method="post" action="{% url 'core:remove_coupon' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="os-applied-remove">Remove</button>
+              </form>
+            </div>
+          {% else %}
+            <form method="post" action="{% url 'core:add-coupon' %}" class="os-coupon-form">
+              {% csrf_token %}
+              <input type="text" name="code" placeholder="Enter promo code" required>
+              <button type="submit">Apply</button>
+            </form>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 8px;">Got a code? Enter it above to apply a discount.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="os-card">
+        <div class="os-section-title">Order Summary</div>
+        <div class="os-summary-rows">
+          <div class="os-summary-row">
+            <span>Subtotal</span>
+            <span>{% format_currency object.get_subtotal %}</span>
+          </div>
+          {% if object.coupon %}
+            <div class="os-summary-row discount">
+              <span>Coupon ({{ object.coupon.code }})</span>
+              <span>− {% format_currency object.coupon.amount %}</span>
+            </div>
+          {% endif %}
+          <div class="os-summary-row">
+            <span>Shipping</span>
+            <span>Free</span>
+          </div>
+          <div class="os-summary-row total">
+            <span>Total</span>
+            <span>{% format_currency object.get_total %}</span>
+          </div>
+        </div>
+        <div class="os-actions">
+          {% if object.items.count %}
+            <a href="/checkout/" class="os-btn primary">Proceed to Checkout</a>
+          {% endif %}
+          <a href="{% url 'core:home' %}" class="os-btn ghost">Continue Shopping</a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock content %}

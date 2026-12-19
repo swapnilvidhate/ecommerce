@@ -1,0 +1,32 @@
+{% extends "reports/pdf_base.html" %}
+
+{% block report_body %}
+  <p><strong>Total Orders:</strong> {{ total_orders }} | <strong>Total Revenue:</strong> {{ total_revenue }}</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Period</th>
+        <th>Total Orders</th>
+        <th>Total Revenue</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>
+            {% if group_by == 'day' %}
+              {{ r.period|date:"Y-m-d" }}
+            {% else %}
+              {{ r.period|date:"Y-m" }}
+            {% endif %}
+          </td>
+          <td>{{ r.total_orders }}</td>
+          <td>{{ r.total_revenue }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+

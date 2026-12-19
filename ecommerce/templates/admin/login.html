@@ -1,0 +1,330 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}Error: {% endif %}Sign in | LensCraft Admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  {{ form.media }}
+  <style>
+    /* Reset Django admin login chrome */
+    #header, .breadcrumbs, #user-tools, #branding { display: none !important; }
+    #container { min-width: 0 !important; }
+    #content {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #ffffff !important;
+    }
+    body.login { background: #ffffff !important; }
+
+    .lc-login {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, sans-serif;
+    }
+    .lc-login-art {
+      background: linear-gradient(140deg, #0f172a 0%, #1e293b 60%, #134e4a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .lc-login-art::before {
+      content: '';
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.18) 0%, transparent 70%);
+      top: -160px;
+      right: -160px;
+    }
+    .lc-login-art::after {
+      content: '';
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%);
+      bottom: -100px;
+      left: -100px;
+    }
+    .lc-login-brand {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lc-login-brand::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16,185,129,0.22);
+    }
+    .lc-login-tag {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      position: relative;
+    }
+    .lc-login-hero {
+      max-width: 420px;
+      position: relative;
+    }
+    .lc-login-hero h2 {
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      color: #fff;
+    }
+    .lc-login-hero p {
+      color: #aaa;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .lc-login-stats {
+      display: flex;
+      gap: 32px;
+      position: relative;
+    }
+    .lc-login-stats .stat-label {
+      font-size: 10px;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    .lc-login-stats .stat-value {
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .lc-login-form-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      background: #f7faf9;
+    }
+    .lc-login-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 36px rgba(15,23,42,0.06);
+    }
+    .lc-login-card h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      color: #111;
+    }
+    .lc-login-card .sub {
+      color: #777;
+      font-size: 13px;
+      margin: 0 0 28px;
+    }
+    .lc-login-form .form-row {
+      padding: 0 !important;
+      border: none !important;
+      margin-bottom: 16px;
+    }
+    .lc-login-form label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+    .lc-login-form input[type=text],
+    .lc-login-form input[type=password] {
+      width: 100% !important;
+      padding: 11px 14px !important;
+      font-size: 14px !important;
+      border: 1px solid #d9d9d9 !important;
+      border-radius: 10px !important;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .lc-login-form input[type=text]:focus,
+    .lc-login-form input[type=password]:focus {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+      outline: none;
+    }
+    .lc-login-form .submit-row {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      margin-top: 22px;
+      display: block;
+    }
+    .lc-login-form .submit-row input[type=submit] {
+      width: 100%;
+      padding: 12px 22px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border-radius: 10px !important;
+      background: #10b981 !important;
+      color: #ffffff !important;
+      border: none !important;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16,185,129,0.25);
+      transition: background 0.15s, transform 0.1s;
+    }
+    .lc-login-form .submit-row input[type=submit]:hover { background: #059669 !important; }
+    .lc-login-form .submit-row input[type=submit]:active { transform: translateY(1px); }
+
+    .password-reset-link {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .password-reset-link a {
+      color: #6b7280;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .password-reset-link a:hover { color: #047857; border-bottom-color: #047857; }
+
+    .errornote {
+      background: #fde2e2 !important;
+      color: #a31515 !important;
+      border: 1px solid #f1c4c4 !important;
+      border-radius: 10px !important;
+      padding: 11px 14px !important;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .lc-login-foot {
+      text-align: center;
+      color: #999;
+      font-size: 11px;
+      margin-top: 24px;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 880px) {
+      .lc-login { grid-template-columns: 1fr; }
+      .lc-login-art { display: none; }
+      .lc-login-form-wrap { padding: 24px; background: #ffffff; }
+    }
+  </style>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="lc-login">
+
+  <div class="lc-login-art">
+    <div>
+      <div class="lc-login-brand">LensCraft</div>
+      <div class="lc-login-tag">Digital Eyewear · Admin</div>
+    </div>
+
+    <div class="lc-login-hero">
+      <h2>Manage orders, payments and reports with clarity.</h2>
+      <p>A focused workspace for inventory, fulfilment, refunds and growth — built around how your team actually works.</p>
+    </div>
+
+    <div class="lc-login-stats">
+      <div>
+        <div class="stat-label">Orders</div>
+        <div class="stat-value">Live</div>
+      </div>
+      <div>
+        <div class="stat-label">Payments</div>
+        <div class="stat-value">Razorpay</div>
+      </div>
+      <div>
+        <div class="stat-label">Reports</div>
+        <div class="stat-value">Invoice-style</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lc-login-form-wrap">
+    <div class="lc-login-card">
+      <h1>Sign in</h1>
+      <p class="sub">Use your administrator credentials to continue.</p>
+
+      {% if form.errors and not form.non_field_errors %}
+        <div class="errornote">
+          {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+          <div class="errornote">{{ error }}</div>
+        {% endfor %}
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <div class="errornote">
+          You are authenticated as {{ username }}, but are not authorized to access this page.
+        </div>
+      {% endif %}
+
+      <form action="{{ app_path }}" method="post" id="login-form" class="lc-login-form">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <label for="id_username">Username</label>
+          {{ form.username.errors }}
+          {{ form.username }}
+        </div>
+
+        <div class="form-row">
+          <label for="id_password">Password</label>
+          {{ form.password.errors }}
+          {{ form.password }}
+          <input type="hidden" name="next" value="{{ next }}">
+        </div>
+
+        <div class="submit-row">
+          <input type="submit" value="Sign in">
+        </div>
+
+        {% url 'admin_password_reset' as password_reset_url %}
+        {% if password_reset_url %}
+          <div class="password-reset-link">
+            <a href="{{ password_reset_url }}">Forgot your password?</a>
+          </div>
+        {% endif %}
+      </form>
+
+      <div class="lc-login-foot">© LensCraft Admin</div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_filters %}
+  <div class="rpt-filters">
+    <form method="get">
+      <div>
+        <label>Start date</label>
+        <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <label>End date</label>
+        <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <button class="rpt-btn" type="submit">Apply</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-kpi-grid">
+    <div class="rpt-kpi">
+      <div class="lbl">Total Orders</div>
+      <div class="val">{{ total_orders }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Total Revenue</div>
+      <div class="val">&#8377;{{ total_revenue|floatformat:2 }}</div>
+    </div>
+  </div>
+
+  <div class="rpt-section-title">Orders</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Ordered Date</th>
+        <th>Customer</th>
+        <th class="right">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>#{{ r.id }}</td>
+          <td>{{ r.ordered_date|date:"d M Y, H:i" }}</td>
+          <td>{{ r.user__username }}</td>
+          <td class="right">&#8377;{{ r.total_amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">No paid orders in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

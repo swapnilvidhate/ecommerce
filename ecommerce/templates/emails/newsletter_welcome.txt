@@ -1,0 +1,21 @@
+Welcome to LensCraft
+
+Thank you for subscribing to our newsletter. You're now part of an inner
+circle that gets first access to new collections, limited drops and
+styling tips — straight to your inbox.
+
+What you'll get:
+  ★ Early access to new collections before public launch
+  % Subscriber-only discounts and seasonal promo codes
+  ✎ Styling tips curated by our eyewear specialists
+
+Start shopping: {{ site_url }}
+
+We're glad to have you on board. If there's anything you'd like to see
+in our next collection, just reply to this email — we read every message.
+
+— Team LensCraft
+
+---
+This message was sent because you subscribed to the LensCraft newsletter.
+© LensCraft Digital Eyewear

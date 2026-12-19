@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load currency_template_tags %}
+
+{% block content %}
+<div class="container" style="max-width: 1080px; margin-top: 40px; margin-bottom: 40px; font-family: 'Inter', -apple-system, sans-serif;">
+
+  <div class="card shadow-sm mb-4" style="border: 1px solid #e5e7eb; border-radius: 14px;">
+    <div class="card-body" style="padding: 24px 28px;">
+      <h3 class="mb-3" style="font-weight: 600;">Payment Method</h3>
+      <div class="d-flex align-items-center flex-wrap" style="gap: 24px; color: #475569; font-size: 14px;">
+        <div><span style="color:#94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;">Order</span><br><strong style="color:#0f172a;">#{{ order.id }}</strong></div>
+        <div><span style="color:#94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;">Items</span><br><strong style="color:#0f172a;">{{ order.items.count }}</strong></div>
+        <div><span style="color:#94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;">Total</span><br><strong style="color:#0f172a;">{% format_currency order.get_total %}</strong></div>
+        {% if order.coupon %}
+          <div><span style="color:#94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;">Coupon</span><br><strong style="color:#047857;">{{ order.coupon.code }} (-{% format_currency order.coupon.amount %})</strong></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+
+    <!-- Cash on Delivery -->
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm h-100" style="border: 1px solid #e5e7eb; border-radius: 14px;">
+        <div class="card-body d-flex flex-column" style="padding: 24px;">
+          <div style="width: 40px; height: 40px; background: #f1f5f9; color: #475569; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px;">💵</div>
+          <h5 class="card-title" style="font-weight: 600;">Cash on Delivery</h5>
+          <p class="card-text" style="color: #6b7280; font-size: 13px; line-height: 1.6;">
+            Pay in cash when your order is delivered. Payment will remain pending until delivery.
+          </p>
+          <form method="post" action="{% url 'core:cash-on-delivery' %}" class="mt-auto">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-block" style="background:#ffffff; border:1px solid #0f172a; color:#0f172a; border-radius: 999px; padding: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.4px;">
+              Place Order (COD)
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Razorpay -->
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm h-100" style="border: 1px solid #e5e7eb; border-radius: 14px;">
+        <div class="card-body d-flex flex-column" style="padding: 24px;">
+          <div style="width: 40px; height: 40px; background: #efe6ff; color: #4b1d8c; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px;">📱</div>
+          <h5 class="card-title" style="font-weight: 600;">Razorpay</h5>
+          <p class="card-text" style="color: #6b7280; font-size: 13px; line-height: 1.6;">
+            Pay via UPI, Card, Netbanking or Wallet through Razorpay.
+          </p>
+          {% if razorpay_key_id %}
+            <button id="rzp-button" type="button" class="btn btn-block mt-auto" style="background:#0f172a; color:#fff; border-radius: 999px; padding: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.4px; border: none;">
+              Pay with Razorpay
+            </button>
+          {% else %}
+            <button type="button" class="btn btn-block mt-auto" disabled style="background:#e5e7eb; color:#94a3b8; border-radius: 999px; padding: 10px; font-size: 13px; border: none;">
+              Razorpay not configured
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Stripe -->
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm h-100" style="border: 1px solid #e5e7eb; border-radius: 14px;">
+        <div class="card-body d-flex flex-column" style="padding: 24px;">
+          <div style="width: 40px; height: 40px; background: #ecfdf5; color: #047857; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px;">💳</div>
+          <h5 class="card-title" style="font-weight: 600;">Stripe</h5>
+          <p class="card-text" style="color: #6b7280; font-size: 13px; line-height: 1.6;">
+            International cards (Visa, Mastercard, Amex) via Stripe Checkout.
+          </p>
+          {% if stripe_public_key %}
+            <form method="post" action="{% url 'core:stripe-create-session' %}" class="mt-auto mb-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-block" style="background:#10b981; color:#fff; border-radius: 999px; padding: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.4px; border: none; box-shadow: 0 6px 18px rgba(16,185,129,0.22);">
+                Pay with Stripe
+              </button>
+            </form>
+          {% else %}
+            <button type="button" class="btn btn-block mt-auto" disabled style="background:#e5e7eb; color:#94a3b8; border-radius: 999px; padding: 10px; font-size: 13px; border: none;">
+              Stripe not configured
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="payment-error" class="alert alert-danger d-none" style="border-radius: 12px;"></div>
+  <div id="payment-info" class="alert alert-info d-none" style="border-radius: 12px;"></div>
+
+  <div class="text-left">
+    <a href="{% url 'core:checkout' %}" style="color: #475569; text-decoration: none; font-size: 13px;">&larr; Back to address</a>
+  </div>
+</div>
+
+{% if razorpay_key_id %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('payment-error');
+    box.textContent = msg;
+    box.classList.remove('d-none');
+  }
+
+  function showInfo(msg) {
+    const box = document.getElementById('payment-info');
+    box.textContent = msg;
+    box.classList.remove('d-none');
+  }
+
+  document.getElementById('rzp-button').onclick = function () {
+    fetch("{% url 'core:create-order-api' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": getCookie("csrftoken") }
+    })
+    .then(r => r.json())
+    .then(orderResult => {
+      if (orderResult.status !== "success") {
+        showError(orderResult.message || "Could not create Razorpay order.");
+        return;
+      }
+
+      const options = {
+        key: "{{ razorpay_key_id }}",
+        amount: orderResult.amount,
+        currency: orderResult.currency,
+        name: "LensCraft Digital Eyewear",
+        description: "Order #{{ order.id }} Payment",
+        order_id: orderResult.order_id,
+        handler: function (response) {
+          const data = new URLSearchParams();
+          data.append("razorpay_order_id", response.razorpay_order_id);
+          data.append("razorpay_payment_id", response.razorpay_payment_id);
+          data.append("razorpay_signature", response.razorpay_signature);
+
+          fetch("{% url 'core:verify-payment-api' %}", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              "X-CSRFToken": getCookie("csrftoken")
+            },
+            body: data.toString()
+          })
+          .then(r => r.json())
+          .then(result => {
+            if (result.status === "success") {
+              window.location.href = result.redirect_url;
+            } else {
+              showError(result.message || "Payment verification failed.");
+            }
+          })
+          .catch(() => showError("Unable to verify payment."));
+        },
+        modal: {
+          ondismiss: function () {
+            showInfo("Payment popup closed before completion.");
+          }
+        },
+        theme: { color: "#0f172a" }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.on("payment.failed", function (response) {
+        const reason = response.error && response.error.description
+          ? response.error.description
+          : "Payment failed. Please try again.";
+        showError(reason);
+      });
+      rzp.open();
+    })
+    .catch(() => showError("Unable to create Razorpay order."));
+  };
+</script>
+{% endif %}
+{% endblock content %}

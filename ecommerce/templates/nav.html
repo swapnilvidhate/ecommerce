@@ -1,0 +1,284 @@
+{% load static %}
+{% load cart_template_tags %}
+{% load category_template_tags %}
+{% load currency_template_tags %}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  .lc-nav-wrap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .lc-announce {
+    background: #111;
+    color: #f5f5f5;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 8px 16px;
+    text-transform: uppercase;
+  }
+  .lc-nav {
+    background: #fff;
+    border-bottom: 1px solid #ececec;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+  .lc-nav-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: nowrap;
+  }
+  .lc-brand {
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: #111 !important;
+    text-decoration: none !important;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .lc-brand:hover { color: #111; opacity: 0.85; }
+
+  /* Collapse-wrapper becomes a flex row on desktop so menu + actions
+     stay on a single line beside the brand. */
+  .lc-nav-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lc-menu {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .lc-menu > li { white-space: nowrap; }
+  .lc-menu > li { position: relative; }
+  .lc-menu > li > a {
+    color: #333 !important;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-decoration: none !important;
+    padding: 8px 0;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .lc-menu > li > a:hover { color: #000 !important; }
+  .lc-menu > li > a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 1px;
+    background: #111;
+    transition: width 0.25s ease;
+  }
+  .lc-menu > li > a:hover::after { width: 100%; }
+
+  .lc-dropdown:hover .lc-submenu { display: block; }
+  .lc-submenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 6px;
+    padding: 8px 0;
+    min-width: 180px;
+    list-style: none;
+    margin: 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  }
+  .lc-submenu li a {
+    display: block;
+    padding: 8px 16px;
+    color: #444 !important;
+    text-decoration: none !important;
+    font-size: 13px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .lc-submenu li a:hover { background: #f7f7f7; color: #111 !important; }
+
+  .lc-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .lc-cart {
+    position: relative;
+    color: #111 !important;
+    font-size: 18px;
+    text-decoration: none !important;
+    padding: 6px;
+  }
+  .lc-cart-count {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    background: #111;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 9px;
+    padding: 0 5px;
+  }
+  .lc-user {
+    color: #333 !important;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none !important;
+  }
+  .lc-btn-link {
+    color: #333 !important;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none !important;
+    padding: 8px 0;
+  }
+  .lc-btn-link:hover { color: #000 !important; }
+  .lc-btn-primary {
+    background: #111;
+    color: #fff !important;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition: background 0.2s;
+  }
+  .lc-btn-primary:hover { background: #333; color: #fff !important; }
+
+  .lc-mobile-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: #111;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  @media (max-width: 960px) {
+    .lc-nav-container { flex-wrap: wrap; }
+    .lc-mobile-toggle { display: block; order: 3; }
+    .lc-nav-collapse {
+      display: none;
+      width: 100%;
+      flex-basis: 100%;
+      order: 4;
+      margin-top: 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .lc-nav-collapse.open { display: flex; }
+    .lc-menu {
+      flex-direction: column;
+      gap: 0;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .lc-menu > li > a {
+      display: block;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .lc-menu > li > a::after { display: none; }
+    .lc-submenu {
+      position: static;
+      box-shadow: none;
+      border: none;
+      padding: 0 0 8px 16px;
+      background: transparent;
+      display: block;
+    }
+    .lc-actions {
+      gap: 14px;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+  }
+
+</style>
+
+<div class="lc-nav-wrap">
+  <div class="lc-announce">
+    Free shipping on orders over {% format_currency 100 %}
+  </div>
+
+  <nav class="lc-nav">
+    <div class="lc-nav-container">
+      <a href="/" class="lc-brand">LensCraft</a>
+
+      <button class="lc-mobile-toggle" id="lcMobileToggle" aria-label="Toggle menu">&#9776;</button>
+
+      <div class="lc-nav-collapse" id="lcNavCollapse">
+        <ul class="lc-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/shop/">Shop</a></li>
+          <li class="lc-dropdown">
+            <a href="#" onclick="return false;">Categories</a>
+            <ul class="lc-submenu">
+              {% categories %}
+            </ul>
+          </li>
+          {% if request.user.is_authenticated %}
+            <li><a href="{% url 'core:my-orders' %}">My Orders</a></li>
+          {% endif %}
+        </ul>
+
+        <div class="lc-actions">
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'core:order-summary' %}" class="lc-cart" title="Cart">
+              <i class="fas fa-shopping-bag"></i>
+              {% with count=request.user|cart_item_count %}
+                {% if count %}<span class="lc-cart-count">{{ count }}</span>{% endif %}
+              {% endwith %}
+            </a>
+            <span class="lc-user">Hi, {{ request.user.username|slice:":14" }}</span>
+            <a href="{% url 'account_logout' %}" class="lc-btn-link">Logout</a>
+          {% else %}
+            <a href="{% url 'account_login' %}" class="lc-btn-link">Login</a>
+            <a href="{% url 'account_signup' %}" class="lc-btn-primary">Sign Up</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('lcMobileToggle');
+    var collapse = document.getElementById('lcNavCollapse');
+    if (toggle && collapse) {
+      toggle.addEventListener('click', function () {
+        collapse.classList.toggle('open');
+      });
+    }
+  })();
+</script>

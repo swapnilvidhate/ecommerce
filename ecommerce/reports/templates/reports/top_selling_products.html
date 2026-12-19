@@ -1,0 +1,43 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_filters %}
+  <div class="rpt-filters">
+    <form method="get">
+      <div>
+        <label>Top N</label>
+        <input type="number" name="limit" min="1" max="50" value="{{ limit }}" style="width:90px"/>
+      </div>
+      <div>
+        <button class="rpt-btn" type="submit">Apply</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-section-title">Top Selling Products</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product</th>
+        <th class="right">Quantity Sold</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ r.item__title }}</td>
+          <td class="right">{{ r.quantity_sold }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

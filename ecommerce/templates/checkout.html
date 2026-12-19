@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load currency_template_tags %}
+
+{% block content %}
+<div class="container" style="max-width: 960px; margin-top: 40px; margin-bottom: 40px;">
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h3 class="mb-3">Order Summary</h3>
+      <p class="mb-1"><strong>Order ID:</strong> {{ order.id }}</p>
+
+      <div class="table-responsive">
+        <table class="table table-sm mb-2">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th class="text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order_item in order.items.all %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ order_item.item.title }}</td>
+                <td>{{ order_item.quantity }}</td>
+                <td class="text-right">{% format_currency order_item.get_final_price %}</td>
+              </tr>
+            {% endfor %}
+            {% if order.coupon %}
+              <tr>
+                <td colspan="3"><b>Coupon: {{ order.coupon.code }}</b></td>
+                <td class="text-right">- {% format_currency order.coupon.amount %}</td>
+              </tr>
+            {% endif %}
+            <tr>
+              <td colspan="3"><b>Order Total</b></td>
+              <td class="text-right"><b>{% format_currency order.get_total %}</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'core:checkout' %}" novalidate>
+    {% csrf_token %}
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h4 class="mb-3">Billing Address</h4>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.billing_street_address.id_for_label }}">{{ form.billing_street_address.label }}</label>
+          {{ form.billing_street_address }}
+          {% if form.billing_street_address.errors %}
+            <small class="text-danger">{{ form.billing_street_address.errors|join:" " }}</small>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.billing_apartment_address.id_for_label }}">{{ form.billing_apartment_address.label }}</label>
+          {{ form.billing_apartment_address }}
+        </div>
+
+        <div class="form-row">
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.billing_country.id_for_label }}">{{ form.billing_country.label }}</label>
+            {{ form.billing_country }}
+            {% if form.billing_country.errors %}
+              <small class="text-danger">{{ form.billing_country.errors|join:" " }}</small>
+            {% endif %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.billing_zip.id_for_label }}">{{ form.billing_zip.label }}</label>
+            {{ form.billing_zip }}
+            {% if form.billing_zip.errors %}
+              <small class="text-danger">{{ form.billing_zip.errors|join:" " }}</small>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h4 class="mb-3">Delivery Address</h4>
+
+        <div class="form-check mb-3">
+          {{ form.same_as_billing }}
+          <label class="form-check-label" for="{{ form.same_as_billing.id_for_label }}">
+            {{ form.same_as_billing.label }}
+          </label>
+        </div>
+
+        <div id="delivery-fields">
+          <div class="form-group">
+            <label for="{{ form.delivery_street_address.id_for_label }}">{{ form.delivery_street_address.label }}</label>
+            {{ form.delivery_street_address }}
+            {% if form.delivery_street_address.errors %}
+              <small class="text-danger">{{ form.delivery_street_address.errors|join:" " }}</small>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.delivery_apartment_address.id_for_label }}">{{ form.delivery_apartment_address.label }}</label>
+            {{ form.delivery_apartment_address }}
+          </div>
+
+          <div class="form-row">
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.delivery_country.id_for_label }}">{{ form.delivery_country.label }}</label>
+              {{ form.delivery_country }}
+              {% if form.delivery_country.errors %}
+                <small class="text-danger">{{ form.delivery_country.errors|join:" " }}</small>
+              {% endif %}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.delivery_zip.id_for_label }}">{{ form.delivery_zip.label }}</label>
+              {{ form.delivery_zip }}
+              {% if form.delivery_zip.errors %}
+                <small class="text-danger">{{ form.delivery_zip.errors|join:" " }}</small>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+      <a href="{% url 'core:order-summary' %}" class="btn btn-outline-secondary">Back to Cart</a>
+      <button type="submit" class="btn btn-dark">Continue to Payment</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    var checkbox = document.getElementById("{{ form.same_as_billing.id_for_label }}");
+    var deliveryFields = document.getElementById("delivery-fields");
+
+    function toggleDelivery() {
+      if (!checkbox || !deliveryFields) return;
+      deliveryFields.style.display = checkbox.checked ? "none" : "block";
+    }
+
+    if (checkbox) {
+      checkbox.addEventListener("change", toggleDelivery);
+      toggleDelivery();
+    }
+  })();
+</script>
+{% endblock content %}

@@ -1,0 +1,304 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .dash-wrap { max-width: 1280px; margin: 0 auto; }
+    .dash-hero {
+      background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+      border: 1px solid #d1fae5;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .dash-hero::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 70%);
+      top: -100px;
+      right: -80px;
+      pointer-events: none;
+    }
+    .dash-hero > * { position: relative; }
+    .dash-hero h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      color: #0f172a;
+    }
+    .dash-hero p {
+      color: #475569;
+      font-size: 13px;
+      margin: 0;
+    }
+    .dash-hero .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dash-hero .pill {
+      background: #10b981;
+      color: #fff !important;
+      text-decoration: none !important;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.22);
+      transition: background 0.15s, transform 0.1s;
+    }
+    .dash-hero .pill.ghost {
+      background: #ffffff;
+      color: #0f172a !important;
+      border: 1px solid #1f2937;
+      box-shadow: none;
+    }
+    .dash-hero .pill:hover { background: #059669; }
+    .dash-hero .pill.ghost:hover { background: #f1f5f9; }
+
+    .dash-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin: 24px 4px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dash-section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e5e7eb;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .dash-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+    .dash-card:hover {
+      border-color: #10b981;
+      box-shadow: 0 6px 20px rgba(16,185,129,0.08);
+      transform: translateY(-2px);
+    }
+    .dash-card .ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #047857;
+      margin-bottom: 12px;
+    }
+    .dash-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      margin: 0 0 4px;
+    }
+    .dash-card .sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    .dash-card .links {
+      margin-top: auto;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dash-card .links a {
+      font-size: 11px;
+      color: #475569 !important;
+      text-decoration: none !important;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      transition: background 0.15s, color 0.15s;
+      font-weight: 500;
+    }
+    .dash-card .links a:hover {
+      background: #10b981;
+      color: #fff !important;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrap" id="content-main">
+
+  <div class="dash-hero">
+    <div>
+      <h1>Welcome back{% if request.user.username %}, {{ request.user.username }}{% endif %}</h1>
+      <p>Manage products, orders, payments, refunds and reports from a single dashboard.</p>
+    </div>
+    <div class="quick-actions">
+      <a href="{% url 'reports:home' %}" class="pill">Open Reports</a>
+      <a href="{% url 'admin:core_order_changelist' %}" class="pill ghost">View Orders</a>
+      <a href="{% url 'core:home' %}" class="pill ghost" target="_blank">View Storefront</a>
+    </div>
+  </div>
+
+  <div class="dash-section-title">Orders &amp; Fulfilment</div>
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="ico">📦</div>
+      <h3>Orders</h3>
+      <p class="sub">View customer orders, update tracking status and approve refunds.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_order_changelist' %}">All Orders</a>
+        <a href="{% url 'admin:core_orderitem_changelist' %}">Order Items</a>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="ico">💳</div>
+      <h3>Payments</h3>
+      <p class="sub">All Razorpay + COD transactions, automatically captured.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_payment_changelist' %}">All Payments</a>
+        <a href="{% url 'reports:payments' %}">Payment Report</a>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="ico">↩️</div>
+      <h3>Refunds</h3>
+      <p class="sub">Review refund requests, approve or reject, mark as delivered.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_refund_changelist' %}">All Refunds</a>
+        <a href="{% url 'reports:refunds' %}">Refund Report</a>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="ico">📍</div>
+      <h3>Addresses</h3>
+      <p class="sub">Billing &amp; shipping addresses linked to orders.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_billingaddress_changelist' %}">All Addresses</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-section-title">Catalog</div>
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="ico">🕶️</div>
+      <h3>Products</h3>
+      <p class="sub">Manage product titles, prices, images and stock.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_item_changelist' %}">All Products</a>
+        <a href="{% url 'admin:core_item_add' %}">Add Product</a>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="ico">🗂️</div>
+      <h3>Categories</h3>
+      <p class="sub">Organize products into shoppable categories.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_category_changelist' %}">All Categories</a>
+        <a href="{% url 'admin:core_category_add' %}">Add Category</a>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="ico">🏷️</div>
+      <h3>Coupons</h3>
+      <p class="sub">Create discount codes for customers.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_coupon_changelist' %}">All Coupons</a>
+        <a href="{% url 'admin:core_coupon_add' %}">Add Coupon</a>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="ico">🎞️</div>
+      <h3>Slides</h3>
+      <p class="sub">Homepage banner slides.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_slide_changelist' %}">All Slides</a>
+        <a href="{% url 'admin:core_slide_add' %}">Add Slide</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-section-title">Marketing &amp; Users</div>
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="ico">📨</div>
+      <h3>Newsletter</h3>
+      <p class="sub">Subscribers collected from the storefront footer.</p>
+      <div class="links">
+        <a href="{% url 'admin:core_newsletter_changelist' %}">All Subscribers</a>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="ico">👤</div>
+      <h3>Users &amp; Auth</h3>
+      <p class="sub">Manage customer accounts and admin staff.</p>
+      <div class="links">
+        <a href="{% url 'admin:auth_user_changelist' %}">All Users</a>
+        <a href="{% url 'admin:auth_group_changelist' %}">Groups</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-section-title">Reports</div>
+  <div class="dash-grid">
+    <a class="dash-card" href="{% url 'reports:home' %}" style="text-decoration: none; color: inherit;">
+      <div class="ico">📊</div>
+      <h3>Reports Dashboard</h3>
+      <p class="sub">Sales, payments, refunds, top products and more — invoice-style.</p>
+    </a>
+    <a class="dash-card" href="{% url 'reports:sales' %}" style="text-decoration: none; color: inherit;">
+      <div class="ico">📈</div>
+      <h3>Sales Report</h3>
+      <p class="sub">Revenue grouped by day or month with date filters.</p>
+    </a>
+    <a class="dash-card" href="{% url 'reports:order_status' %}" style="text-decoration: none; color: inherit;">
+      <div class="ico">🚚</div>
+      <h3>Order Status</h3>
+      <p class="sub">Live counts by stage from Placed to Delivered.</p>
+    </a>
+    <a class="dash-card" href="{% url 'reports:top_selling_products' %}" style="text-decoration: none; color: inherit;">
+      <div class="ico">⭐</div>
+      <h3>Top Sellers</h3>
+      <p class="sub">Best-performing products by quantity sold.</p>
+    </a>
+  </div>
+
+  {# Hidden fallback: Django still expects app_list to render somewhere for permissions handling. #}
+  <div style="display: none;">
+    {% if app_list %}
+      {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    {% elif available_apps %}
+      {% include "admin/app_list.html" with app_list=available_apps show_changelinks=True %}
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

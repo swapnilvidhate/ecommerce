@@ -1,0 +1,33 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-section-title">Customer Purchases</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>User ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th class="right">Paid Orders</th>
+        <th class="right">Total Spent</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.username }}</td>
+          <td>{{ r.email }}</td>
+          <td class="right">{{ r.paid_orders }}</td>
+          <td class="right">&#8377;{{ r.total_spent|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

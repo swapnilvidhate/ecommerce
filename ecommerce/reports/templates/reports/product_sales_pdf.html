@@ -1,0 +1,25 @@
+{% extends "reports/pdf_base.html" %}
+
+{% block report_body %}
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Quantity Sold</th>
+        <th>Total Revenue</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.item__title }}</td>
+          <td>{{ r.quantity_sold }}</td>
+          <td>{{ r.total_revenue }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+

@@ -1,0 +1,83 @@
+{% extends "reports/base.html" %}
+
+{% block report_content %}
+  <div class="rpt-section-title">Sales &amp; Revenue</div>
+  <div class="rpt-kpi-grid">
+    <a class="rpt-kpi" href="{% url 'reports:sales' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Sales Report</div>
+      <div class="val" style="font-size: 16px;">By Day / Month</div>
+      <div class="sub">Total orders + revenue over a period</div>
+    </a>
+    <a class="rpt-kpi" href="{% url 'reports:date_wise_sales' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Date-wise Sales</div>
+      <div class="val" style="font-size: 16px;">Order Ledger</div>
+      <div class="sub">Every paid order, line by line</div>
+    </a>
+    <a class="rpt-kpi" href="{% url 'reports:category_sales' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Category Sales</div>
+      <div class="val" style="font-size: 16px;">By Category</div>
+      <div class="sub">Revenue grouped by category</div>
+    </a>
+  </div>
+
+  <div class="rpt-section-title">Products</div>
+  <div class="rpt-kpi-grid">
+    <a class="rpt-kpi" href="{% url 'reports:product_sales' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Product Sales</div>
+      <div class="val" style="font-size: 16px;">Per Product</div>
+      <div class="sub">Quantity sold + revenue</div>
+    </a>
+    <a class="rpt-kpi" href="{% url 'reports:top_selling_products' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Top Selling</div>
+      <div class="val" style="font-size: 16px;">Best Sellers</div>
+      <div class="sub">Top N by units sold</div>
+    </a>
+    <a class="rpt-kpi" href="{% url 'reports:inventory' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Inventory</div>
+      <div class="val" style="font-size: 16px;">Stock Snapshot</div>
+      <div class="sub">Current stock per product</div>
+    </a>
+  </div>
+
+  <div class="rpt-section-title">Customers</div>
+  <div class="rpt-kpi-grid">
+    <a class="rpt-kpi" href="{% url 'reports:customers' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Customer Directory</div>
+      <div class="val" style="font-size: 16px;">All Users</div>
+      <div class="sub">Registration list with emails</div>
+    </a>
+    <a class="rpt-kpi" href="{% url 'reports:customer_purchases' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Customer Purchases</div>
+      <div class="val" style="font-size: 16px;">Spend Summary</div>
+      <div class="sub">Orders + total spend per customer</div>
+    </a>
+  </div>
+
+  <div class="rpt-section-title">Payments &amp; Refunds</div>
+  <div class="rpt-kpi-grid">
+    <a class="rpt-kpi" href="{% url 'reports:payments' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Payment Report</div>
+      <div class="val" style="font-size: 16px;">Transactions</div>
+      <div class="sub">Total transactions, amount, method, customer</div>
+    </a>
+    <a class="rpt-kpi" href="{% url 'reports:refunds' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Refund Report</div>
+      <div class="val" style="font-size: 16px;">Refunds Processed</div>
+      <div class="sub">Approved + refunded amounts and customers</div>
+    </a>
+    <a class="rpt-kpi" href="{% url 'reports:order_status' %}" style="text-decoration: none; color: inherit;">
+      <div class="lbl">Order Status</div>
+      <div class="val" style="font-size: 16px;">Tracking</div>
+      <div class="sub">Counts by stage (Placed → Delivered)</div>
+    </a>
+  </div>
+
+  <div class="rpt-section-title">Invoice</div>
+  <div class="rpt-kpi-grid">
+    <div class="rpt-kpi">
+      <div class="lbl">Per-Order Invoice</div>
+      <div class="val" style="font-size: 16px;">Open by ID</div>
+      <div class="sub">URL: <code>/admin/reports/invoice/&lt;order_id&gt;/</code></div>
+    </div>
+  </div>
+{% endblock %}

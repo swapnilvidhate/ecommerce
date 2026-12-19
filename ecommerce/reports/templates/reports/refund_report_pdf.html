@@ -1,0 +1,71 @@
+{% extends "reports/pdf_base.html" %}
+
+{% block report_body %}
+  {% if start_date or end_date %}
+    <p>Period: {{ start_date|date:"d M Y"|default:"…" }} to {{ end_date|date:"d M Y"|default:"…" }}</p>
+  {% endif %}
+
+  <h3>Summary</h3>
+  <table>
+    <tr><th>Total Refund Requests</th><td>{{ total_requests }}</td></tr>
+    <tr><th>Approved</th><td>{{ total_approved }}</td></tr>
+    <tr><th>Refunds Delivered</th><td>{{ total_refunded_count }}</td></tr>
+    <tr><th>Amount Refunded</th><td>Rs. {{ total_refunded_amount|floatformat:2 }}</td></tr>
+    <tr><th>Requested Amount</th><td>Rs. {{ total_requested_amount|floatformat:2 }}</td></tr>
+  </table>
+
+  <h3>Top Refund Recipients</h3>
+  <table>
+    <thead>
+      <tr><th>Customer</th><th>Email</th><th>Refunds</th><th>Total Refunded</th></tr>
+    </thead>
+    <tbody>
+      {% for c in top_refund_customers %}
+        <tr>
+          <td>{{ c.user__username|default:"-" }}</td>
+          <td>{{ c.user__email|default:"-" }}</td>
+          <td>{{ c.count }}</td>
+          <td>Rs. {{ c.amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No refunds.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>All Refund Requests</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Order</th>
+        <th>Customer</th>
+        <th>Email</th>
+        <th>Reason</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>#{{ r.order_id|default:"-" }}</td>
+          <td>{{ r.user__username|default:"-" }}</td>
+          <td>{{ r.user__email|default:r.email|default:"-" }}</td>
+          <td>{{ r.reason|truncatechars:60 }}</td>
+          <td>Rs. {{ r.amount|floatformat:2 }}</td>
+          <td>
+            {% if r.refunded %}Refunded
+            {% elif r.accepted %}Approved
+            {% else %}Pending/Rejected{% endif %}
+          </td>
+          <td>{{ r.created_at|date:"Y-m-d" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No refund requests.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

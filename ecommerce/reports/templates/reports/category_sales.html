@@ -1,0 +1,47 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_filters %}
+  <div class="rpt-filters">
+    <form method="get">
+      <div>
+        <label>Start date</label>
+        <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <label>End date</label>
+        <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <button class="rpt-btn" type="submit">Apply</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-section-title">Category-wise Sales</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th class="right">Products Sold</th>
+        <th class="right">Total Revenue</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.item__category__title|default:"—" }}</td>
+          <td class="right">{{ r.total_products_sold }}</td>
+          <td class="right">&#8377;{{ r.total_revenue|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

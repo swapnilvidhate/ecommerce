@@ -1,0 +1,28 @@
+{% extends "reports/pdf_base.html" %}
+
+{% block report_body %}
+  <p><strong>Total Orders:</strong> {{ total_orders }} | <strong>Total Sales:</strong> {{ total_revenue }}</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Ordered Date</th>
+        <th>Customer</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.ordered_date }}</td>
+          <td>{{ r.user__username }}</td>
+          <td>{{ r.total_amount }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+

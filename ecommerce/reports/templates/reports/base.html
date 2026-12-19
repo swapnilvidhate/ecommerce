@@ -1,0 +1,198 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} | {% trans "Reports" %}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .rpt-page {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+      color: #1d1d1d;
+    }
+    .rpt-sheet {
+      background: #fff;
+      border: 1px solid #ececec;
+      border-radius: 12px;
+      padding: 36px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+    .rpt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #111;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .rpt-brand-name { font-size: 22px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .rpt-brand-sub { font-size: 11px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+    .rpt-title { font-size: 18px; font-weight: 600; margin: 0; }
+    .rpt-meta { text-align: right; font-size: 12px; color: #555; }
+    .rpt-meta div { margin-bottom: 3px; }
+    .rpt-meta .label { color: #888; text-transform: uppercase; font-size: 10px; letter-spacing: 1px; }
+
+    .rpt-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .rpt-kpi {
+      background: #fafafa;
+      border: 1px solid #ececec;
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .rpt-kpi .lbl { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .rpt-kpi .val { font-size: 22px; font-weight: 700; color: #111; margin-top: 4px; }
+    .rpt-kpi .sub { font-size: 11px; color: #777; margin-top: 2px; }
+
+    .rpt-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+      margin: 22px 0 10px;
+    }
+
+    .rpt-filters {
+      background: #fafafa;
+      border: 1px solid #ececec;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+    .rpt-filters form { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+    .rpt-filters label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+    .rpt-filters input, .rpt-filters select {
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .rpt-btn {
+      background: #111;
+      color: #fff !important;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      text-decoration: none !important;
+      display: inline-block;
+    }
+    .rpt-btn:hover { background: #333; color: #fff !important; }
+    .rpt-btn.ghost { background: #fff; color: #111 !important; border: 1px solid #111; }
+    .rpt-btn.ghost:hover { background: #f3f3f3; color: #111 !important; }
+
+    .rpt-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+
+    table.rpt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    table.rpt-table thead th {
+      text-align: left;
+      font-size: 11px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid #111;
+      padding: 10px 8px;
+      background: transparent;
+    }
+    table.rpt-table tbody td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: top;
+    }
+    table.rpt-table .right { text-align: right; }
+    table.rpt-table .empty { color: #999; text-align: center; padding: 28px; }
+
+    .rpt-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .rpt-pill.paid    { background: #e6f5ed; color: #1d7a45; }
+    .rpt-pill.pending { background: #fff5d6; color: #946200; }
+    .rpt-pill.failed  { background: #fde2e2; color: #a31515; }
+    .rpt-pill.cod     { background: #f0f0f0; color: #444; }
+    .rpt-pill.razorpay{ background: #efe6ff; color: #4b1d8c; }
+
+    .rpt-foot {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid #ececec;
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+    }
+
+    /* Hide Django admin clutter when reading reports */
+    #breadcrumbs { background: #fafafa; }
+    .messagelist { list-style: none; padding: 0; }
+  </style>
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name"><a href="{% url 'reports:home' %}">LensCraft Reports</a></div>
+{% endblock %}
+
+{% block content %}
+  <div class="rpt-page">
+
+    {% if messages %}
+      <ul class="messagelist">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="rpt-sheet">
+      <div class="rpt-header">
+        <div>
+          <div class="rpt-brand-name">LensCraft</div>
+          <div class="rpt-brand-sub">Digital Eyewear · Admin Report</div>
+          <h2 class="rpt-title" style="margin-top: 18px;">{{ title }}</h2>
+        </div>
+        <div class="rpt-meta">
+          <div><span class="label">Generated</span><br/>{{ generated_at|date:"d M Y, H:i" }}</div>
+          {% if generated_by %}<div><span class="label">By</span><br/>{{ generated_by }}</div>{% endif %}
+          {% if start_date or end_date %}
+            <div><span class="label">Period</span><br/>
+              {% if start_date %}{{ start_date|date:"d M Y" }}{% else %}…{% endif %}
+              &nbsp;–&nbsp;
+              {% if end_date %}{{ end_date|date:"d M Y" }}{% else %}…{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% block report_actions %}{% endblock %}
+      {% block report_filters %}{% endblock %}
+      {% block report_content %}{% endblock %}
+
+      <div class="rpt-foot">
+        LensCraft &middot; This document is auto-generated. For queries contact admin.
+      </div>
+    </div>
+  </div>
+{% endblock %}

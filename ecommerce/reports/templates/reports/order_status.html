@@ -1,0 +1,34 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-kpi-grid">
+    {% for r in rows %}
+      <div class="rpt-kpi">
+        <div class="lbl">{{ r.status }}</div>
+        <div class="val">{{ r.count }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="rpt-section-title">Detail</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Status</th>
+        <th class="right">Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.status }}</td>
+          <td class="right">{{ r.count }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

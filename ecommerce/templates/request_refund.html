@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load currency_template_tags %}
+
+{% block content %}
+<div class="container" style="max-width: 680px; margin: 40px auto; font-family: 'Inter', -apple-system, sans-serif;">
+
+  <div class="card shadow-sm" style="border: 1px solid #ececec; border-radius: 12px;">
+    <div class="card-body" style="padding: 32px;">
+      <h3 style="font-weight: 600; margin-bottom: 4px;">Request a Refund</h3>
+      <p class="text-muted mb-4" style="font-size: 13px;">
+        Order <strong>#{{ order.id }}</strong> &middot; {% format_currency order.total_amount %} &middot; Delivered on {{ order.delivered_date|date:"d M Y" }}
+      </p>
+
+      <div class="alert alert-light" style="background: #f7f7f7; border: 1px solid #eee; font-size: 13px;">
+        Eligible: Delivered &amp; Paid orders only. The admin will review your request and decide whether to approve or reject it.
+      </div>
+
+      <form method="POST" novalidate>
+        {% csrf_token %}
+        {{ form.ref_code }}
+
+        <div class="form-group">
+          <label style="font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;">{{ form.reason_category.label }}</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding-top: 4px;">
+            {% for radio in form.reason_category %}
+              <label style="font-size: 14px; color: #222; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                {{ radio.tag }} {{ radio.choice_label }}
+              </label>
+            {% endfor %}
+          </div>
+          {% if form.reason_category.errors %}
+            <small class="text-danger">{{ form.reason_category.errors|join:" " }}</small>
+          {% endif %}
+        </div>
+
+        <div class="form-group mt-4">
+          <label for="{{ form.message.id_for_label }}" style="font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;">{{ form.message.label }}</label>
+          {{ form.message }}
+          {% if form.message.errors %}
+            <small class="text-danger">{{ form.message.errors|join:" " }}</small>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}" style="font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <small class="text-danger">{{ form.email.errors|join:" " }}</small>
+          {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <a href="{% url 'core:track-order' order.id %}" style="color: #555; font-size: 13px; text-decoration: none;">&larr; Back to tracking</a>
+          <button type="submit" class="btn btn-dark" style="border-radius: 999px; padding: 9px 26px; font-size: 13px;">Submit Refund Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock content %}

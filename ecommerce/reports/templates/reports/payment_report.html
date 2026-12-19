@@ -1,0 +1,127 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_filters %}
+  <div class="rpt-filters">
+    <form method="get">
+      <div>
+        <label>Start date</label>
+        <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <label>End date</label>
+        <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <button class="rpt-btn" type="submit">Apply</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-kpi-grid">
+    <div class="rpt-kpi">
+      <div class="lbl">Total Transactions</div>
+      <div class="val">{{ total_transactions }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Total Amount Collected</div>
+      <div class="val">&#8377;{{ total_amount|floatformat:2 }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Methods Used</div>
+      <div class="val">{{ method_breakdown|length }}</div>
+      <div class="sub">Razorpay / COD / Other</div>
+    </div>
+  </div>
+
+  <div class="rpt-section-title">By Payment Method</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th class="right">Transactions</th>
+        <th class="right">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in method_breakdown %}
+        <tr>
+          <td>
+            {% if m.method == 'RAZORPAY' %}<span class="rpt-pill razorpay">Razorpay</span>
+            {% elif m.method == 'COD' %}<span class="rpt-pill cod">Cash on Delivery</span>
+            {% else %}<span class="rpt-pill">{{ m.method }}</span>{% endif %}
+          </td>
+          <td class="right">{{ m.count }}</td>
+          <td class="right">&#8377;{{ m.amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">No payments yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="rpt-section-title">Top Paying Customers</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Email</th>
+        <th class="right">Transactions</th>
+        <th class="right">Total Paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in top_customers %}
+        <tr>
+          <td>{{ c.user__username|default:"—" }}</td>
+          <td>{{ c.user__email|default:"—" }}</td>
+          <td class="right">{{ c.count }}</td>
+          <td class="right">&#8377;{{ c.amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">No customer payments in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="rpt-section-title">All Transactions</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Order</th>
+        <th>Customer</th>
+        <th>Email</th>
+        <th>Method</th>
+        <th>Razorpay Payment ID</th>
+        <th>Timestamp</th>
+        <th class="right">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>#{{ r.order_id|default:"—" }}</td>
+          <td>{{ r.user__username|default:"—" }}</td>
+          <td>{{ r.user__email|default:"—" }}</td>
+          <td>
+            {% if r.method == 'RAZORPAY' %}<span class="rpt-pill razorpay">Razorpay</span>
+            {% elif r.method == 'COD' %}<span class="rpt-pill cod">COD</span>
+            {% else %}<span class="rpt-pill">{{ r.method }}</span>{% endif %}
+          </td>
+          <td><small>{{ r.razorpay_payment_id|default:"—" }}</small></td>
+          <td>{{ r.timestamp|date:"d M Y, H:i" }}</td>
+          <td class="right">&#8377;{{ r.amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="empty">No transactions in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

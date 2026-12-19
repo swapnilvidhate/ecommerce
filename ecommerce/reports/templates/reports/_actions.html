@@ -1,0 +1,7 @@
+{% load report_filters %}
+<div class="rpt-actions">
+  <a class="rpt-btn ghost" href=".">View</a>
+  <a class="rpt-btn" href="?{% if request.GET.urlencode %}{{ request.GET|drop_export }}&{% endif %}export=pdf">Download PDF</a>
+  <a class="rpt-btn ghost" href="?{% if request.GET.urlencode %}{{ request.GET|drop_export }}&{% endif %}export=xlsx">Download Excel</a>
+  <button class="rpt-btn ghost" type="button" onclick="window.print()">Print</button>
+</div>

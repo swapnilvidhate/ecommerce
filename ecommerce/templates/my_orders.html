@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load currency_template_tags %}
+
+{% block content %}
+<style>
+  .mo-wrap {
+    max-width: 1080px;
+    margin: 40px auto;
+    padding: 0 16px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  .mo-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .mo-title { font-size: 24px; font-weight: 600; color: #111; margin: 0; }
+  .mo-sub { color: #777; font-size: 13px; }
+
+  .mo-card {
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    transition: box-shadow 0.2s;
+  }
+  .mo-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
+
+  .mo-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .mo-left .mo-id { font-weight: 600; color: #111; font-size: 15px; }
+  .mo-left .mo-date { color: #777; font-size: 12px; margin-top: 2px; }
+
+  .mo-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mo-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .mo-badge.placed     { background: #f0f0f0; color: #555; }
+  .mo-badge.confirmed  { background: #e6efff; color: #1346a0; }
+  .mo-badge.shipped    { background: #fff5d6; color: #946200; }
+  .mo-badge.delivered  { background: #e6f5ed; color: #1d7a45; }
+  .mo-badge.cancelled  { background: #fde2e2; color: #a31515; }
+  .mo-badge.paid       { background: #e6f5ed; color: #1d7a45; }
+  .mo-badge.pending    { background: #fff5d6; color: #946200; }
+  .mo-badge.failed     { background: #fde2e2; color: #a31515; }
+  .mo-badge.refund     { background: #efe6ff; color: #4b1d8c; }
+
+  .mo-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .mo-total { font-weight: 600; color: #111; }
+  .mo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mo-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none !important;
+    border: 1px solid #d9d9d9;
+    color: #333 !important;
+    background: #fff;
+    transition: all 0.2s;
+  }
+  .mo-btn:hover { border-color: #111; color: #111 !important; }
+  .mo-btn.primary { background: #111; color: #fff !important; border-color: #111; }
+  .mo-btn.primary:hover { background: #333; }
+  .mo-btn.danger { color: #a31515 !important; border-color: #f1c4c4; }
+  .mo-btn.danger:hover { border-color: #a31515; background: #fde2e2; }
+
+  .mo-empty {
+    text-align: center;
+    padding: 64px 24px;
+    background: #fafafa;
+    border-radius: 12px;
+    color: #777;
+  }
+</style>
+
+<div class="mo-wrap">
+  <div class="mo-head">
+    <div>
+      <h2 class="mo-title">My Orders</h2>
+      <div class="mo-sub">Track, review and download invoices for your orders.</div>
+    </div>
+    <a href="{% url 'core:home' %}" class="mo-btn">Continue Shopping</a>
+  </div>
+
+  {% if orders %}
+    {% for o in orders %}
+      <div class="mo-card">
+        <div class="mo-row">
+          <div class="mo-left">
+            <div class="mo-id">Order #{{ o.id }}</div>
+            <div class="mo-date">
+              Placed on {{ o.ordered_date|date:"d M Y, H:i" }}
+              {% if o.ref_code %} &middot; Ref {{ o.ref_code }}{% endif %}
+              &middot; {{ o.items.count }} item{{ o.items.count|pluralize }}
+            </div>
+          </div>
+          <div class="mo-badges">
+            {% if o.status == "PLACED" %}<span class="mo-badge placed">Order Placed</span>
+            {% elif o.status == "CONFIRMED" %}<span class="mo-badge confirmed">Confirmed</span>
+            {% elif o.status == "SHIPPED" %}<span class="mo-badge shipped">Being Delivered</span>
+            {% elif o.status == "DELIVERED" %}<span class="mo-badge delivered">Delivered</span>
+            {% elif o.status == "CANCELLED" %}<span class="mo-badge cancelled">Cancelled</span>
+            {% endif %}
+
+            {% if o.payment_status == "PAID" %}<span class="mo-badge paid">Paid</span>
+            {% elif o.payment_status == "PENDING" %}<span class="mo-badge pending">Payment Pending</span>
+            {% elif o.payment_status == "FAILED" %}<span class="mo-badge failed">Payment Failed</span>
+            {% endif %}
+
+            {% if o.refund_status and o.refund_status != "NONE" %}
+              <span class="mo-badge refund">{{ o.get_refund_status_display }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mo-bottom">
+          <div class="mo-total">{% format_currency o.total_amount %}</div>
+          <div class="mo-actions">
+            <a class="mo-btn primary" href="{% url 'core:track-order' o.id %}">Track</a>
+            <a class="mo-btn" href="{% url 'core:payment-success' %}?order_id={{ o.id }}">View Order</a>
+            <a class="mo-btn" href="{% url 'core:order-invoice' o.id %}" target="_blank">Invoice</a>
+            {% if o.status == 'DELIVERED' and o.payment_status == 'PAID' and o.refund_status == 'NONE' %}
+              <a class="mo-btn danger" href="{% url 'core:order-refund' o.id %}">Refund</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="mo-empty">
+      You have no orders yet. <a href="{% url 'core:home' %}">Start shopping &rarr;</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock content %}

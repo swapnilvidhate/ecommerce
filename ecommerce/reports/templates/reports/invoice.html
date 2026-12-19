@@ -1,0 +1,88 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  <div class="rpt-actions">
+    <a class="rpt-btn" href="?export=pdf">Download PDF</a>
+    <button class="rpt-btn ghost" type="button" onclick="window.print()">Print</button>
+  </div>
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-kpi-grid">
+    <div class="rpt-kpi">
+      <div class="lbl">Order ID</div>
+      <div class="val">#{{ order.id }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Customer</div>
+      <div class="val" style="font-size: 16px;">{{ order.user.username }}</div>
+      <div class="sub">{{ order.user.email }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Order Status</div>
+      <div class="val" style="font-size: 16px;">{{ order.get_status_display }}</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Payment</div>
+      <div class="val" style="font-size: 16px;">
+        {% if order.payment_status == 'PAID' %}<span class="rpt-pill paid">Paid</span>
+        {% elif order.payment_status == 'PENDING' %}<span class="rpt-pill pending">Pending</span>
+        {% else %}<span class="rpt-pill failed">{{ order.payment_status }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Order Total</div>
+      <div class="val">&#8377;{{ order.total_amount|floatformat:2 }}</div>
+    </div>
+  </div>
+
+  <div class="rpt-section-title">Line Items</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th class="right">Qty</th>
+        <th class="right">Unit Price</th>
+        <th class="right">Line Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for li in line_items %}
+        <tr>
+          <td>{{ li.product }}</td>
+          <td class="right">{{ li.quantity }}</td>
+          <td class="right">&#8377;{{ li.unit_price|floatformat:2 }}</td>
+          <td class="right">&#8377;{{ li.line_total|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">No items.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if order.billing_address or order.shipping_address %}
+    <div class="rpt-section-title">Addresses</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      {% if order.billing_address %}
+        <div class="rpt-kpi">
+          <div class="lbl">Billing</div>
+          <div style="font-size: 13px; margin-top: 4px;">
+            {{ order.billing_address.street_address }}<br>
+            {% if order.billing_address.apartment_address %}{{ order.billing_address.apartment_address }}<br>{% endif %}
+            {{ order.billing_address.country.name }} - {{ order.billing_address.zip }}
+          </div>
+        </div>
+      {% endif %}
+      {% if order.shipping_address %}
+        <div class="rpt-kpi">
+          <div class="lbl">Shipping</div>
+          <div style="font-size: 13px; margin-top: 4px;">
+            {{ order.shipping_address.street_address }}<br>
+            {% if order.shipping_address.apartment_address %}{{ order.shipping_address.apartment_address }}<br>{% endif %}
+            {{ order.shipping_address.country.name }} - {{ order.shipping_address.zip }}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

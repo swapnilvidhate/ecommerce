@@ -1,0 +1,119 @@
+{% extends "reports/base.html" %}
+
+{% block report_actions %}
+  {% include "reports/_actions.html" %}
+{% endblock %}
+
+{% block report_filters %}
+  <div class="rpt-filters">
+    <form method="get">
+      <div>
+        <label>Start date</label>
+        <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <label>End date</label>
+        <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}"/>
+      </div>
+      <div>
+        <button class="rpt-btn" type="submit">Apply</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block report_content %}
+  <div class="rpt-kpi-grid">
+    <div class="rpt-kpi">
+      <div class="lbl">Refund Requests</div>
+      <div class="val">{{ total_requests }}</div>
+      <div class="sub">Total filed</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Approved</div>
+      <div class="val">{{ total_approved }}</div>
+      <div class="sub">Approved by admin</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Refunds Delivered</div>
+      <div class="val">{{ total_refunded_count }}</div>
+      <div class="sub">Marked refunded</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Amount Refunded</div>
+      <div class="val">&#8377;{{ total_refunded_amount|floatformat:2 }}</div>
+      <div class="sub">Total cash returned</div>
+    </div>
+    <div class="rpt-kpi">
+      <div class="lbl">Requested Amount</div>
+      <div class="val">&#8377;{{ total_requested_amount|floatformat:2 }}</div>
+      <div class="sub">All claims combined</div>
+    </div>
+  </div>
+
+  <div class="rpt-section-title">Top Refund Recipients</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Email</th>
+        <th class="right">Refunds</th>
+        <th class="right">Total Refunded</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in top_refund_customers %}
+        <tr>
+          <td>{{ c.user__username|default:"—" }}</td>
+          <td>{{ c.user__email|default:"—" }}</td>
+          <td class="right">{{ c.count }}</td>
+          <td class="right">&#8377;{{ c.amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">No refunds processed in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="rpt-section-title">All Refund Requests</div>
+  <table class="rpt-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Order</th>
+        <th>Customer</th>
+        <th>Email</th>
+        <th>Reason</th>
+        <th>Created</th>
+        <th>Refunded On</th>
+        <th class="right">Amount</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>#{{ r.order_id|default:"—" }}</td>
+          <td>{{ r.user__username|default:"—" }}</td>
+          <td>{{ r.user__email|default:r.email|default:"—" }}</td>
+          <td><small>{{ r.reason|truncatechars:60 }}</small></td>
+          <td>{{ r.created_at|date:"d M Y" }}</td>
+          <td>{{ r.refunded_at|date:"d M Y"|default:"—" }}</td>
+          <td class="right">&#8377;{{ r.amount|floatformat:2 }}</td>
+          <td>
+            {% if r.refunded %}
+              <span class="rpt-pill paid">Refunded</span>
+            {% elif r.accepted %}
+              <span class="rpt-pill pending">Approved</span>
+            {% else %}
+              <span class="rpt-pill failed">Pending / Rejected</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="empty">No refund requests yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
